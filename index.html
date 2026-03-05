@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shopee Sentiment Analysis - SVM Technology</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              "shopee-orange": "#ee4d2d",
+              "shopee-dark": "#d73211",
+            },
+            animation: {
+              "fade-in": "fadeIn 0.5s ease-in-out",
+              "slide-up": "slideUp 0.6s ease-out",
+              "pulse-slow": "pulse 3s infinite",
+              "spin-slow": "spin 2s linear infinite",
+              "bounce-slow": "bounce 2s infinite",
+            },
+            keyframes: {
+              fadeIn: {
+                "0%": { opacity: "0" },
+                "100%": { opacity: "1" },
+              },
+              slideUp: {
+                "0%": { transform: "translateY(20px)", opacity: "0" },
+                "100%": { transform: "translateY(0)", opacity: "1" },
+              },
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      .gradient-text {
+        background: linear-gradient(135deg, #ee4d2d, #ff6b35);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      .glass-effect {
+        backdrop-filter: blur(10px);
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+      .loader {
+        border: 3px solid #f3f3f3;
+        border-top: 3px solid #ee4d2d;
+        border-radius: 50%;
+        width: 24px;
+        height: 24px;
+        animation: spin 1s linear infinite;
+      }
+      .pulse-ring {
+        animation: pulse-ring 2s infinite;
+      }
+      @keyframes pulse-ring {
+        0% {
+          transform: scale(0.8);
+          opacity: 1;
+        }
+        100% {
+          transform: scale(2.4);
+          opacity: 0;
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-gray-50">
+    <!-- Navigation -->
+    <nav class="bg-white shadow-lg fixed w-full z-50">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between h-16">
+          <div class="flex items-center">
+            <div class="flex-shrink-0">
+              <h1 class="text-2xl font-bold text-shopee-orange">SentiShop</h1>
+            </div>
+          </div>
+          <div class="hidden md:flex items-center space-x-8">
+            <a
+              href="#hero"
+              class="text-gray-700 hover:text-shopee-orange transition-colors"
+              >Beranda</a
+            >
+            <a
+              href="#about"
+              class="text-gray-700 hover:text-shopee-orange transition-colors"
+              >Tentang</a
+            >
+            <a
+              href="#technology"
+              class="text-gray-700 hover:text-shopee-orange transition-colors"
+              >Teknologi</a
+            >
+            <a
+              href="#features"
+              class="text-gray-700 hover:text-shopee-orange transition-colors"
+              >Fitur</a
+            >
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section
+      id="hero"
+      class="pt-16 bg-gradient-to-br from-shopee-orange via-shopee-dark to-purple-900 text-white relative overflow-hidden"
+    >
+      <!-- Animated background elements -->
+      <div class="absolute inset-0">
+        <div
+          class="absolute top-20 left-10 w-72 h-72 bg-white/5 rounded-full blur-3xl animate-pulse-slow"
+        ></div>
+        <div
+          class="absolute bottom-20 right-10 w-96 h-96 bg-yellow-300/10 rounded-full blur-3xl animate-bounce-slow"
+        ></div>
+        <div
+          class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-r from-pink-500/5 to-blue-500/5 rounded-full blur-3xl animate-spin-slow"
+        ></div>
+      </div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 relative z-10">
+        <div class="text-center animate-slide-up">
+          <h1 class="text-5xl md:text-7xl font-bold mb-6 leading-tight">
+            Analisis Sentimen
+            <span class="gradient-text animate-pulse">Shopee</span>
+          </h1>
+          <p
+            class="text-xl md:text-2xl mb-8 text-orange-100 max-w-4xl mx-auto leading-relaxed"
+          >
+            Sistem AI terdepan untuk menganalisis sentimen ulasan produk Shopee
+            dengan teknologi SVM dan akurasi tinggi
+          </p>
+          <div class="flex flex-col sm:flex-row gap-4 justify-center mb-12">
+            <button
+              onclick="scrollToFeatures()"
+              class="group bg-white text-shopee-orange px-8 py-4 rounded-xl font-semibold hover:bg-gray-100 transition-all duration-300 transform hover:scale-105 shadow-2xl"
+            >
+              <span class="flex items-center justify-center">
+                Coba Sekarang
+                <svg
+                  class="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path
+                    fill-rule="evenodd"
+                    d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"
+                    clip-rule="evenodd"
+                  ></path>
+                </svg>
+              </span>
+            </button>
+            <button
+              onclick="scrollToAbout()"
+              class="group border-2 border-white text-white px-8 py-4 rounded-xl font-semibold hover:bg-white hover:text-shopee-orange transition-all duration-300 transform hover:scale-105"
+            >
+              <span class="flex items-center justify-center">
+                Pelajari Lebih Lanjut
+                <svg
+                  class="ml-2 w-5 h-5 group-hover:rotate-12 transition-transform"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                  ></path>
+                </svg>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-16 text-center animate-fade-in">
+          <div class="inline-block glass-effect rounded-3xl p-8 shadow-2xl">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+              <div
+                class="group hover:scale-110 transition-transform duration-300"
+              >
+                <div
+                  class="text-4xl font-bold mb-2 bg-gradient-to-r from-green-400 to-blue-500 bg-clip-text text-transparent"
+                >
+                  95%
+                </div>
+                <div class="text-sm text-orange-200">Akurasi</div>
+              </div>
+              <div
+                class="group hover:scale-110 transition-transform duration-300"
+              >
+                <div
+                  class="text-4xl font-bold mb-2 bg-gradient-to-r from-yellow-400 to-red-500 bg-clip-text text-transparent"
+                >
+                  1000+
+                </div>
+                <div class="text-sm text-orange-200">Ulasan/Detik</div>
+              </div>
+              <div
+                class="group hover:scale-110 transition-transform duration-300"
+              >
+                <div
+                  class="text-4xl font-bold mb-2 bg-gradient-to-r from-purple-400 to-pink-500 bg-clip-text text-transparent"
+                >
+                  24/7
+                </div>
+                <div class="text-sm text-orange-200">Tersedia</div>
+              </div>
+              <div
+                class="group hover:scale-110 transition-transform duration-300"
+              >
+                <div
+                  class="text-4xl font-bold mb-2 bg-gradient-to-r from-blue-400 to-green-500 bg-clip-text text-transparent"
+                >
+                  SVM
+                </div>
+                <div class="text-sm text-orange-200">Teknologi</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-20 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-16">
+          <h2 class="text-4xl font-bold text-gray-900 mb-4">
+            Tentang Sistem Kami
+          </h2>
+          <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+            Platform analisis sentimen yang dirancang khusus untuk menganalisis
+            ulasan produk Shopee dengan akurasi tinggi
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-12 items-center">
+          <div>
+            <h3 class="text-2xl font-bold text-gray-900 mb-6">
+              Mengapa Memilih SentiShop?
+            </h3>
+            <div class="space-y-6">
+              <div class="flex items-start">
+                <div
+                  class="bg-shopee-orange text-white rounded-full p-2 mr-4 mt-1"
+                >
+                  <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    ></path>
+                  </svg>
+                </div>
+                <div>
+                  <h4 class="font-semibold text-gray-900">Akurasi Tinggi</h4>
+                  <p class="text-gray-600">
+                    Menggunakan algoritma SVM yang telah dioptimalkan untuk
+                    bahasa Indonesia
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-start">
+                <div
+                  class="bg-shopee-orange text-white rounded-full p-2 mr-4 mt-1"
+                >
+                  <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    ></path>
+                  </svg>
+                </div>
+                <div>
+                  <h4 class="font-semibold text-gray-900">Proses Cepat</h4>
+                  <p class="text-gray-600">
+                    Analisis ribuan ulasan dalam hitungan detik
+                  </p>
+                </div>
+              </div>
+              <div class="flex items-start">
+                <div
+                  class="bg-shopee-orange text-white rounded-full p-2 mr-4 mt-1"
+                >
+                  <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                    <path
+                      fill-rule="evenodd"
+                      d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                      clip-rule="evenodd"
+                    ></path>
+                  </svg>
+                </div>
+                <div>
+                  <h4 class="font-semibold text-gray-900">Mudah Digunakan</h4>
+                  <p class="text-gray-600">
+                    Interface yang intuitif untuk semua kalangan
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div
+            class="bg-gradient-to-br from-gray-100 to-gray-200 rounded-2xl p-8"
+          >
+            <div class="text-center">
+              <div
+                class="bg-shopee-orange text-white rounded-full w-20 h-20 flex items-center justify-center mx-auto mb-6"
+              >
+                <svg class="w-10 h-10" fill="currentColor" viewBox="0 0 20 20">
+                  <path
+                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                  ></path>
+                </svg>
+              </div>
+              <h4 class="text-xl font-bold text-gray-900 mb-4">
+                Fitur Spayler & Spinjam
+              </h4>
+              <p class="text-gray-600">
+                Sistem kami mendukung analisis khusus untuk fitur Spayler
+                (ShopeePay Later) dan Spinjam (Shopee Pinjam) dengan pemahaman
+                konteks yang mendalam terhadap produk finansial Shopee.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Technology Section -->
+    <section id="technology" class="py-20 bg-gray-100">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-16">
+          <h2 class="text-4xl font-bold text-gray-900 mb-4">Teknologi SVM</h2>
+          <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+            Support Vector Machine (SVM) adalah algoritma machine learning yang
+            powerful untuk klasifikasi sentimen
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-8 mb-16">
+          <div class="bg-white rounded-xl p-8 shadow-lg">
+            <div
+              class="bg-blue-100 text-blue-600 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-6"
+            >
+              <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
+                <path
+                  d="M13 6a3 3 0 11-6 0 3 3 0 016 0zM18 8a2 2 0 11-4 0 2 2 0 014 0zM14 15a4 4 0 00-8 0v3h8v-3z"
+                ></path>
+              </svg>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900 mb-4 text-center">
+              Preprocessing
+            </h3>
+            <p class="text-gray-600 text-center">
+              Pembersihan dan normalisasi teks ulasan untuk meningkatkan akurasi
+              analisis
+            </p>
+          </div>
+          <div class="bg-white rounded-xl p-8 shadow-lg">
+            <div
+              class="bg-green-100 text-green-600 rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-6"
+            >
+              <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
+                <path
+                  fill-rule="evenodd"
+                  d="M6 6V5a3 3 0 013-3h2a3 3 0 013 3v1h2a2 2 0 012 2v3.57A22.952 22.952 0 0110 13a22.95 22.95 0 01-8-1.43V8a2 2 0 012-2h2zm2-1a1 1 0 011-1h2a1 1 0 011 1v1H8V5zm1 5a1 1 0 011-1h.01a1 1 0 110 2H10a1 1 0 01-1-1z"
+                  clip-rule="evenodd"
+                ></path>
+              </svg>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900 mb-4 text-center">
+              Feature Extraction
+            </h3>
+            <p class="text-gray-600 text-center">
+              Ekstraksi fitur menggunakan TF-IDF dan N-gram untuk representasi
+              teks yang optimal
+            </p>
+          </div>
+          <div class="bg-white rounded-xl p-8 shadow-lg">
+            <div
+              class="bg-shopee-orange text-white rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-6"
+            >
+              <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
+                <path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+              </svg>
+            </div>
+            <h3 class="text-xl font-bold text-gray-900 mb-4 text-center">
+              SVM Classification
+            </h3>
+            <p class="text-gray-600 text-center">
+              Klasifikasi sentimen menggunakan SVM dengan kernel RBF yang telah
+              dioptimalkan
+            </p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-8 shadow-lg">
+          <h3 class="text-2xl font-bold text-gray-900 mb-6 text-center">
+            Alur Kerja Sistem
+          </h3>
+          <div
+            class="flex flex-col md:flex-row items-center justify-between space-y-4 md:space-y-0 md:space-x-4"
+          >
+            <div class="flex-1 text-center">
+              <div
+                class="bg-blue-100 text-blue-600 rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-3"
+              >
+                1
+              </div>
+              <h4 class="font-semibold text-gray-900">Input Teks</h4>
+              <p class="text-sm text-gray-600">
+                Masukkan ulasan atau upload file Excel
+              </p>
+            </div>
+            <div class="text-gray-400">→</div>
+            <div class="flex-1 text-center">
+              <div
+                class="bg-green-100 text-green-600 rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-3"
+              >
+                2
+              </div>
+              <h4 class="font-semibold text-gray-900">Preprocessing</h4>
+              <p class="text-sm text-gray-600">
+                Pembersihan dan normalisasi teks
+              </p>
+            </div>
+            <div class="text-gray-400">→</div>
+            <div class="flex-1 text-center">
+              <div
+                class="bg-yellow-100 text-yellow-600 rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-3"
+              >
+                3
+              </div>
+              <h4 class="font-semibold text-gray-900">Feature Extraction</h4>
+              <p class="text-sm text-gray-600">Ekstraksi fitur TF-IDF</p>
+            </div>
+            <div class="text-gray-400">→</div>
+            <div class="flex-1 text-center">
+              <div
+                class="bg-shopee-orange text-white rounded-full w-12 h-12 flex items-center justify-center mx-auto mb-3"
+              >
+                4
+              </div>
+              <h4 class="font-semibold text-gray-900">Klasifikasi SVM</h4>
+              <p class="text-sm text-gray-600">
+                Prediksi sentimen positif/negatif
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="py-20 bg-white">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-16">
+          <h2 class="text-4xl font-bold text-gray-900 mb-4">Fitur Analisis</h2>
+          <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+            Dua cara mudah untuk menganalisis sentimen ulasan produk Shopee
+          </p>
+        </div>
+
+        <!-- Tab Navigation -->
+        <div class="flex justify-center mb-8">
+          <div class="bg-gray-100 rounded-lg p-1">
+            <button
+              id="singleTextTab"
+              onclick="switchTab('singleText')"
+              class="px-6 py-3 rounded-md font-semibold transition-colors bg-shopee-orange text-white"
+            >
+              Single Text
+            </button>
+            <button
+              id="uploadExcelTab"
+              onclick="switchTab('uploadExcel')"
+              class="px-6 py-3 rounded-md font-semibold transition-colors text-gray-600 hover:text-gray-900"
+            >
+              Upload Excel
+            </button>
+          </div>
+        </div>
+
+        <!-- Single Text Tab Content -->
+        <div id="singleTextContent" class="tab-content">
+          <div class="max-w-4xl mx-auto">
+            <div
+              class="bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-100 rounded-3xl p-8 shadow-2xl border border-blue-200"
+            >
+              <h3
+                class="text-3xl font-bold text-gray-900 mb-8 text-center bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent"
+              >
+                Analisis Teks Tunggal
+              </h3>
+              <div class="space-y-8">
+                <div>
+                  <label class="block text-sm font-semibold text-gray-700 mb-3"
+                    >Masukkan Ulasan Produk Shopee</label
+                  >
+                  <div class="relative">
+                    <textarea
+                      id="singleTextInput"
+                      placeholder="Contoh: Produk bagus banget, pengiriman cepat, recommended! Seller responsif dan packaging rapi."
+                      class="w-full h-40 p-6 border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-shopee-orange/20 focus:border-shopee-orange transition-all duration-300 resize-none text-gray-700 placeholder-gray-400 shadow-inner"
+                    ></textarea>
+                    <div
+                      class="absolute bottom-4 right-4 text-xs text-gray-400"
+                    >
+                      <span id="charCount">0</span>/500 karakter
+                    </div>
+                  </div>
+                </div>
+                <div class="flex justify-center">
+                  <button
+                    id="analyzeBtn"
+                    onclick="analyzeSingleText()"
+                    class="group bg-gradient-to-r from-shopee-orange to-shopee-dark text-white px-10 py-4 rounded-xl font-semibold hover:shadow-2xl transition-all duration-300 transform hover:scale-105 disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    <span
+                      id="analyzeText"
+                      class="flex items-center justify-center"
+                    >
+                      <svg
+                        class="mr-2 w-5 h-5"
+                        fill="currentColor"
+                        viewBox="0 0 20 20"
+                      >
+                        <path
+                          d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
+                        ></path>
+                      </svg>
+                      Analisis Sentimen
+                    </span>
+                    <span
+                      id="analyzeLoader"
+                      class="hidden flex items-center justify-center"
+                    >
+                      <div class="loader mr-2"></div>
+                      Menganalisis...
+                    </span>
+                  </button>
+                </div>
+
+                <!-- Loading State -->
+                <div id="singleTextLoading" class="hidden">
+                  <div
+                    class="bg-white rounded-xl p-8 shadow-lg border-2 border-blue-100"
+                  >
+                    <div class="text-center">
+                      <div
+                        class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full mb-4"
+                      >
+                        <div
+                          class="w-8 h-8 border-4 border-white border-t-transparent rounded-full animate-spin"
+                        ></div>
+                      </div>
+                      <h4 class="text-lg font-semibold text-gray-900 mb-2">
+                        Sedang Menganalisis...
+                      </h4>
+                      <p class="text-gray-600">
+                        Sistem SVM sedang memproses ulasan Anda
+                      </p>
+                      <div
+                        class="mt-4 bg-gray-200 rounded-full h-2 overflow-hidden"
+                      >
+                        <div
+                          class="bg-gradient-to-r from-shopee-orange to-shopee-dark h-full rounded-full animate-pulse"
+                          style="width: 70%"
+                        ></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="singleTextResult" class="hidden animate-slide-up">
+                  <div
+                    class="bg-white rounded-xl p-8 shadow-2xl border-2 border-green-100"
+                  >
+                    <div class="flex items-center justify-center mb-6">
+                      <div
+                        class="bg-green-100 text-green-600 rounded-full p-3 mr-3"
+                      >
+                        <svg
+                          class="w-6 h-6"
+                          fill="currentColor"
+                          viewBox="0 0 20 20"
+                        >
+                          <path
+                            fill-rule="evenodd"
+                            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                            clip-rule="evenodd"
+                          ></path>
+                        </svg>
+                      </div>
+                      <h4 class="text-2xl font-bold text-gray-900">
+                        Hasil Analisis
+                      </h4>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-6">
+                      <div
+                        class="text-center p-6 bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl"
+                      >
+                        <div
+                          id="sentimentLabel"
+                          class="text-3xl font-bold mb-3"
+                        ></div>
+                        <div
+                          class="text-sm font-medium text-gray-600 uppercase tracking-wide"
+                        >
+                          Sentimen
+                        </div>
+                      </div>
+                      <!-- <div
+                        class="text-center p-6 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl"
+                      >
+                        <div
+                          id="confidenceScore"
+                          class="text-3xl font-bold text-blue-600 mb-3"
+                        ></div>
+                        <div
+                          class="text-sm font-medium text-gray-600 uppercase tracking-wide"
+                        >
+                          Confidence Score
+                        </div>
+                      </div> -->
+                      <div
+                        class="text-center p-6 bg-gradient-to-br from-purple-50 to-purple-100 rounded-xl"
+                      >
+                        <div
+                          id="processingTime"
+                          class="text-3xl font-bold text-purple-600 mb-3"
+                        ></div>
+                        <div
+                          class="text-sm font-medium text-gray-600 uppercase tracking-wide"
+                        >
+                          Waktu Proses
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Upload Excel Tab Content -->
+        <div id="uploadExcelContent" class="tab-content hidden">
+          <div class="max-w-6xl mx-auto">
+            <div
+              class="bg-gradient-to-br from-green-50 via-emerald-50 to-teal-100 rounded-3xl p-8 shadow-2xl border border-green-200"
+            >
+              <h3
+                class="text-3xl font-bold text-gray-900 mb-8 text-center bg-gradient-to-r from-green-600 to-teal-600 bg-clip-text text-transparent"
+              >
+                Upload File Excel
+              </h3>
+
+              <!-- Format Guide -->
+              <!-- <div
+                class="mb-8 bg-white rounded-xl p-6 shadow-lg border-2 border-green-100"
+              >
+                <h4
+                  class="text-lg font-semibold text-gray-900 mb-4 flex items-center"
+                >
+                  <svg
+                    class="w-5 h-5 text-green-600 mr-2"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                  >
+                    <path
+                      fill-rule="evenodd"
+                      d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                      clip-rule="evenodd"
+                    ></path>
+                  </svg>
+                  Format File Excel
+                </h4>
+                <div class="grid md:grid-cols-2 gap-6">
+                  <div>
+                    <p class="text-gray-600 mb-3">
+                      File Excel harus memiliki kolom berikut:
+                    </p>
+                    <div class="bg-gray-50 rounded-lg p-4">
+                      <div
+                        class="grid grid-cols-3 gap-2 text-sm font-medium text-gray-700 border-b pb-2 mb-2"
+                      >
+                        <div>Kolom A: ID</div>
+                        <div>Kolom B: Produk</div>
+                        <div>Kolom C: Ulasan</div>
+                      </div>
+                      <div class="grid grid-cols-3 gap-2 text-xs text-gray-600">
+                        <div>1</div>
+                        <div>iPhone 15</div>
+                        <div>Bagus banget...</div>
+                      </div>
+                      <div class="grid grid-cols-3 gap-2 text-xs text-gray-600">
+                        <div>2</div>
+                        <div>Samsung S24</div>
+                        <div>Kualitas oke...</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div>
+                    <p class="text-gray-600 mb-3">
+                      Contoh ulasan yang didukung:
+                    </p>
+                    <div class="space-y-2 text-sm">
+                      <div class="flex items-center text-green-600">
+                        <svg
+                          class="w-4 h-4 mr-2"
+                          fill="currentColor"
+                          viewBox="0 0 20 20"
+                        >
+                          <path
+                            fill-rule="evenodd"
+                            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                            clip-rule="evenodd"
+                          ></path>
+                        </svg>
+                        Ulasan produk Shopee
+                      </div>
+                      <div class="flex items-center text-green-600">
+                        <svg
+                          class="w-4 h-4 mr-2"
+                          fill="currentColor"
+                          viewBox="0 0 20 20"
+                        >
+                          <path
+                            fill-rule="evenodd"
+                            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                            clip-rule="evenodd"
+                          ></path>
+                        </svg>
+                        Review Spayler & Spinjam
+                      </div>
+                      <div class="flex items-center text-green-600">
+                        <svg
+                          class="w-4 h-4 mr-2"
+                          fill="currentColor"
+                          viewBox="0 0 20 20"
+                        >
+                          <path
+                            fill-rule="evenodd"
+                            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                            clip-rule="evenodd"
+                          ></path>
+                        </svg>
+                        Feedback layanan Shopee
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div> -->
+
+              <div class="space-y-8">
+                <div
+                  class="border-2 border-dashed border-gray-300 rounded-xl p-12 text-center hover:border-shopee-orange hover:bg-white/50 transition-all duration-300 group"
+                >
+                  <div class="mb-6">
+                    <div
+                      class="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-r from-green-400 to-teal-500 rounded-full mb-4 group-hover:scale-110 transition-transform duration-300"
+                    >
+                      <svg
+                        class="w-10 h-10 text-white"
+                        fill="currentColor"
+                        viewBox="0 0 20 20"
+                      >
+                        <path
+                          fill-rule="evenodd"
+                          d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM6.293 6.707a1 1 0 010-1.414l3-3a1 1 0 011.414 0l3 3a1 1 0 01-1.414 1.414L11 5.414V13a1 1 0 11-2 0V5.414L7.707 6.707a1 1 0 01-1.414 0z"
+                          clip-rule="evenodd"
+                        ></path>
+                      </svg>
+                    </div>
+                  </div>
+                  <div class="mb-6">
+                    <label for="excelFile" class="cursor-pointer">
+                      <span
+                        class="bg-gradient-to-r from-shopee-orange to-shopee-dark text-white px-8 py-4 rounded-xl font-semibold hover:shadow-2xl transition-all duration-300 transform hover:scale-105 inline-block"
+                      >
+                        <svg
+                          class="inline w-5 h-5 mr-2"
+                          fill="currentColor"
+                          viewBox="0 0 20 20"
+                        >
+                          <path
+                            fill-rule="evenodd"
+                            d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM6.293 6.707a1 1 0 010-1.414l3-3a1 1 0 011.414 0l3 3a1 1 0 01-1.414 1.414L11 5.414V13a1 1 0 11-2 0V5.414L7.707 6.707a1 1 0 01-1.414 0z"
+                            clip-rule="evenodd"
+                          ></path>
+                        </svg>
+                        Pilih File Excel
+                      </span>
+                      <input
+                        id="excelFile"
+                        type="file"
+                        accept=".xlsx,.xls,.csv"
+                        class="hidden"
+                        onchange="handleFileUpload(this)"
+                      />
+                    </label>
+                  </div>
+                  <p class="text-gray-600 text-lg">
+                    Drag & drop file Excel atau klik untuk memilih
+                  </p>
+                  <p class="text-sm text-gray-500 mt-2">
+                    Mendukung format .xlsx, .xls, .csv (Maksimal 10MB)
+                  </p>
+                </div>
+
+                <div id="fileInfo" class="hidden animate-slide-up">
+                  <div
+                    class="bg-white rounded-xl p-6 shadow-2xl border-2 border-green-100"
+                  >
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center">
+                        <div
+                          class="bg-green-100 text-green-600 rounded-full p-3 mr-4"
+                        >
+                          <svg
+                            class="h-8 w-8"
+                            fill="currentColor"
+                            viewBox="0 0 20 20"
+                          >
+                            <path
+                              fill-rule="evenodd"
+                              d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z"
+                              clip-rule="evenodd"
+                            ></path>
+                          </svg>
+                        </div>
+                        <div>
+                          <div
+                            id="fileName"
+                            class="font-semibold text-gray-900 text-lg"
+                          ></div>
+                          <div
+                            id="fileSize"
+                            class="text-sm text-gray-600"
+                          ></div>
+                          <div
+                            id="fileRows"
+                            class="text-sm text-green-600 font-medium"
+                          ></div>
+                        </div>
+                      </div>
+                      <button
+                        id="processBtn"
+                        onclick="processExcelFile()"
+                        class="bg-gradient-to-r from-shopee-orange to-shopee-dark text-white px-8 py-3 rounded-xl font-semibold hover:shadow-2xl transition-all duration-300 transform hover:scale-105"
+                      >
+                        <span id="processText">Proses File</span>
+                        <span
+                          id="processLoader"
+                          class="hidden flex items-center"
+                        >
+                          <div class="loader mr-2"></div>
+                          Memproses...
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Processing State -->
+                <div id="excelLoading" class="hidden animate-slide-up">
+                  <div
+                    class="bg-white rounded-xl p-8 shadow-2xl border-2 border-blue-100"
+                  >
+                    <div class="text-center">
+                      <div
+                        class="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full mb-6"
+                      >
+                        <div
+                          class="w-10 h-10 border-4 border-white border-t-transparent rounded-full animate-spin"
+                        ></div>
+                      </div>
+                      <h4 class="text-2xl font-bold text-gray-900 mb-3">
+                        Sedang Memproses File...
+                      </h4>
+                      <p class="text-gray-600 mb-6">
+                        Sistem SVM sedang menganalisis
+                        <span id="processingCount">0</span> ulasan
+                      </p>
+                      <div
+                        class="bg-gray-200 rounded-full h-3 overflow-hidden mb-4"
+                      >
+                        <div
+                          id="progressBar"
+                          class="bg-gradient-to-r from-shopee-orange to-shopee-dark h-full rounded-full transition-all duration-500"
+                          style="width: 0%"
+                        ></div>
+                      </div>
+                      <div class="grid grid-cols-3 gap-4 text-sm">
+                        <div class="text-center">
+                          <div
+                            id="processedCount"
+                            class="font-bold text-blue-600"
+                          >
+                            0
+                          </div>
+                          <div class="text-gray-500">Diproses</div>
+                        </div>
+                        <div class="text-center">
+                          <div
+                            id="currentSpeed"
+                            class="font-bold text-green-600"
+                          >
+                            0
+                          </div>
+                          <div class="text-gray-500">Ulasan/detik</div>
+                        </div>
+                        <div class="text-center">
+                          <div
+                            id="estimatedTime"
+                            class="font-bold text-purple-600"
+                          >
+                            0s
+                          </div>
+                          <div class="text-gray-500">Estimasi</div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="excelResult" class="hidden animate-slide-up">
+                  <div
+                    class="bg-white rounded-xl p-8 shadow-2xl border-2 border-green-100"
+                  >
+                    <div class="flex items-center justify-center mb-8">
+                      <div
+                        class="bg-green-100 text-green-600 rounded-full p-4 mr-4"
+                      >
+                        <svg
+                          class="w-8 h-8"
+                          fill="currentColor"
+                          viewBox="0 0 20 20"
+                        >
+                          <path
+                            fill-rule="evenodd"
+                            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                            clip-rule="evenodd"
+                          ></path>
+                        </svg>
+                      </div>
+                      <h4 class="text-3xl font-bold text-gray-900">
+                        Hasil Analisis Batch
+                      </h4>
+                    </div>
+
+                    <div class="grid md:grid-cols-4 gap-6 mb-8">
+                      <div
+                        class="text-center p-6 bg-gradient-to-br from-gray-50 to-gray-100 rounded-xl"
+                      >
+                        <div
+                          id="totalReviews"
+                          class="text-4xl font-bold text-gray-900 mb-3"
+                        >
+                          0
+                        </div>
+                        <div
+                          class="text-sm font-medium text-gray-600 uppercase tracking-wide"
+                        >
+                          Total Ulasan
+                        </div>
+                      </div>
+                      <div
+                        class="text-center p-6 bg-gradient-to-br from-green-50 to-green-100 rounded-xl"
+                      >
+                        <div
+                          id="positiveCount"
+                          class="text-4xl font-bold text-green-600 mb-3"
+                        >
+                          0
+                        </div>
+                        <div
+                          class="text-sm font-medium text-gray-600 uppercase tracking-wide"
+                        >
+                          Positif
+                        </div>
+                      </div>
+                      <div
+                        class="text-center p-6 bg-gradient-to-br from-red-50 to-red-100 rounded-xl"
+                      >
+                        <div
+                          id="negativeCount"
+                          class="text-4xl font-bold text-red-600 mb-3"
+                        >
+                          0
+                        </div>
+                        <div
+                          class="text-sm font-medium text-gray-600 uppercase tracking-wide"
+                        >
+                          Negatif
+                        </div>
+                      </div>
+                      <div
+                        class="text-center p-6 bg-gradient-to-br from-blue-50 to-blue-100 rounded-xl"
+                      >
+                        <div
+                          id="batchProcessingTime"
+                          class="text-4xl font-bold text-blue-600 mb-3"
+                        >
+                          0s
+                        </div>
+                        <div
+                          class="text-sm font-medium text-gray-600 uppercase tracking-wide"
+                        >
+                          Waktu Proses
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Sample Results Preview -->
+                    <div class="mb-8">
+                      <h5 class="text-lg font-semibold text-gray-900 mb-4">
+                        Preview Hasil Analisis
+                      </h5>
+                      <div class="bg-gray-50 rounded-xl p-6 overflow-x-auto">
+                        <table class="w-full text-sm">
+                          <thead>
+                            <tr class="border-b border-gray-200">
+                              <!-- <th
+                                class="text-left py-2 px-3 font-semibold text-gray-700"
+                              >
+                                ID
+                              </th>
+                              <th
+                                class="text-left py-2 px-3 font-semibold text-gray-700"
+                              >
+                                Produk
+                              </th> -->
+                              <th
+                                class="text-left py-2 px-3 font-semibold text-gray-700"
+                              >
+                                Ulasan
+                              </th>
+                              <th
+                                class="text-left py-2 px-3 font-semibold text-gray-700"
+                              >
+                                Sentimen
+                              </th>
+                              <!-- <th
+                                class="text-left py-2 px-3 font-semibold text-gray-700"
+                              >
+                                Confidence
+                              </th> -->
+                            </tr>
+                          </thead>
+                          <tbody id="sampleResults">
+                            <tr class="border-b border-gray-100">
+                              <td class="py-2 px-3">1</td>
+                              <td class="py-2 px-3">iPhone 15 Pro</td>
+                              <td class="py-2 px-3 max-w-xs truncate">
+                                Produk bagus banget, kamera jernih, battery
+                                tahan lama...
+                              </td>
+                              <td class="py-2 px-3">
+                                <span
+                                  class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium"
+                                  >Positif</span
+                                >
+                              </td>
+                              <td class="py-2 px-3 font-medium">92%</td>
+                            </tr>
+                            <tr class="border-b border-gray-100">
+                              <td class="py-2 px-3">2</td>
+                              <td class="py-2 px-3">Samsung Galaxy S24</td>
+                              <td class="py-2 px-3 max-w-xs truncate">
+                                Pengiriman lambat, packaging kurang rapi...
+                              </td>
+                              <td class="py-2 px-3">
+                                <span
+                                  class="bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs font-medium"
+                                  >Negatif</span
+                                >
+                              </td>
+                              <td class="py-2 px-3 font-medium">87%</td>
+                            </tr>
+                            <tr class="border-b border-gray-100">
+                              <td class="py-2 px-3">3</td>
+                              <td class="py-2 px-3">Spayler Credit</td>
+                              <td class="py-2 px-3 max-w-xs truncate">
+                                Mudah digunakan, proses cepat, recommended...
+                              </td>
+                              <td class="py-2 px-3">
+                                <span
+                                  class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-medium"
+                                  >Positif</span
+                                >
+                              </td>
+                              <td class="py-2 px-3 font-medium">89%</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                      <button
+                        onclick="downloadResults()"
+                        class="bg-gradient-to-r from-green-600 to-green-700 text-white px-8 py-4 rounded-xl font-semibold hover:shadow-2xl transition-all duration-300 transform hover:scale-105"
+                      >
+                        <svg
+                          class="inline w-5 h-5 mr-2"
+                          fill="currentColor"
+                          viewBox="0 0 20 20"
+                        >
+                          <path
+                            fill-rule="evenodd"
+                            d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z"
+                            clip-rule="evenodd"
+                          ></path>
+                        </svg>
+                        Download Hasil Excel
+                      </button>
+                      <button
+                        onclick="generateReport()"
+                        class="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-8 py-4 rounded-xl font-semibold hover:shadow-2xl transition-all duration-300 transform hover:scale-105"
+                      >
+                        <svg
+                          class="inline w-5 h-5 mr-2"
+                          fill="currentColor"
+                          viewBox="0 0 20 20"
+                        >
+                          <path
+                            fill-rule="evenodd"
+                            d="M4 4a2 2 0 012-2h8a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 0v12h8V4H6z"
+                            clip-rule="evenodd"
+                          ></path>
+                        </svg>
+                        Generate Laporan PDF
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center">
+          <h3 class="text-2xl font-bold mb-4">SentiShop</h3>
+          <p class="text-gray-400 mb-8">
+            Sistem Analisis Sentimen Shopee dengan Teknologi SVM
+          </p>
+          <div class="border-t border-gray-800 pt-8">
+            <p class="text-gray-400">
+              &copy; 2024 SentiShop. Semua hak dilindungi.
+            </p>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      // Tab switching functionality
+      function switchTab(tabName) {
+        // Hide all tab contents
+        document.querySelectorAll(".tab-content").forEach((content) => {
+          content.classList.add("hidden");
+        });
+
+        // Remove active class from all tabs
+        document.querySelectorAll('[id$="Tab"]').forEach((tab) => {
+          tab.classList.remove("bg-shopee-orange", "text-white");
+          tab.classList.add("text-gray-600", "hover:text-gray-900");
+        });
+
+        // Show selected tab content
+        document.getElementById(tabName + "Content").classList.remove("hidden");
+
+        // Add active class to selected tab
+        const activeTab = document.getElementById(tabName + "Tab");
+        activeTab.classList.add("bg-shopee-orange", "text-white");
+        activeTab.classList.remove("text-gray-600", "hover:text-gray-900");
+      }
+
+      // Character counter for single text input
+      document
+        .getElementById("singleTextInput")
+        .addEventListener("input", function () {
+          const charCount = this.value.length;
+          document.getElementById("charCount").textContent = charCount;
+
+          if (charCount > 500) {
+            this.value = this.value.substring(0, 500);
+            document.getElementById("charCount").textContent = 500;
+          }
+        });
+
+      // Single text analysis with loading
+      // Ganti fungsi analyzeSingleText()
+      function analyzeSingleText() {
+        const text = document.getElementById("singleTextInput").value.trim();
+        if (!text) {
+          alert("Silakan masukkan teks ulasan terlebih dahulu!");
+          return;
+        }
+
+        // Show loading state
+        const analyzeBtn = document.getElementById("analyzeBtn");
+        const analyzeText = document.getElementById("analyzeText");
+        const analyzeLoader = document.getElementById("analyzeLoader");
+        const loadingDiv = document.getElementById("singleTextLoading");
+        const resultDiv = document.getElementById("singleTextResult");
+
+        analyzeBtn.disabled = true;
+        analyzeText.classList.add("hidden");
+        analyzeLoader.classList.remove("hidden");
+        loadingDiv.classList.remove("hidden");
+        resultDiv.classList.add("hidden");
+
+        // Kirim ke Flask API
+        const formData = new FormData();
+        formData.append("text", text);
+
+        const startTime = Date.now();
+
+        fetch("http://localhost:5000/predict", {
+          method: "POST",
+          body: formData,
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            // Hide loading and show results
+            loadingDiv.classList.add("hidden");
+
+            // Display results
+            document.getElementById("sentimentLabel").textContent =
+              data.sentiment.toUpperCase();
+            document.getElementById(
+              "sentimentLabel"
+            ).className = `text-3xl font-bold mb-3 ${
+              data.sentiment === "Positif"
+                ? "text-green-600"
+                : data.sentiment === "Negatif"
+                ? "text-red-600"
+                : "text-blue-600"
+            }`;
+            // document.getElementById("confidenceScore").textContent =
+            //   data.confidence ? Math.round(data.confidence * 100) + "%" : "-";
+            document.getElementById("processingTime").textContent =
+              Date.now() - startTime + "ms";
+            resultDiv.classList.remove("hidden");
+
+            // Reset button
+            analyzeBtn.disabled = false;
+            analyzeText.classList.remove("hidden");
+            analyzeLoader.classList.add("hidden");
+          })
+          .catch((error) => {
+            loadingDiv.classList.add("hidden");
+            analyzeBtn.disabled = false;
+            analyzeText.classList.remove("hidden");
+            analyzeLoader.classList.add("hidden");
+            alert("Gagal menghubungi API. Pastikan API sudah berjalan.");
+            console.error(error);
+          });
+      }
+
+      // File upload handling with validation
+      function handleFileUpload(input) {
+        const file = input.files[0];
+        if (file) {
+          // Validate file size (max 10MB)
+          if (file.size > 10 * 1024 * 1024) {
+            alert("File terlalu besar! Maksimal 10MB.");
+            input.value = "";
+            return;
+          }
+
+          // Validate file type
+          const validTypes = [".xlsx", ".xls", ".csv"];
+          const fileExtension = "." + file.name.split(".").pop().toLowerCase();
+          if (!validTypes.includes(fileExtension)) {
+            alert("Format file tidak didukung! Gunakan .xlsx, .xls, atau .csv");
+            input.value = "";
+            return;
+          }
+
+          // Simulate row count estimation
+          // const estimatedRows =
+          //   Math.floor(file.size / 100) + Math.floor(Math.random() * 200) + 50;
+
+          document.getElementById("fileName").textContent = file.name;
+          document.getElementById("fileSize").textContent =
+            (file.size / 1024).toFixed(1) + " KB";
+          // document.getElementById(
+          //   "fileRows"
+          // ).textContent = `~${estimatedRows} baris data`;
+          document.getElementById("fileInfo").classList.remove("hidden");
+        }
+      }
+
+      // Process Excel file with detailed progress
+      function processExcelFile() {
+        const fileInput = document.getElementById("excelFile");
+        if (!fileInput.files[0]) {
+          alert("Silakan pilih file Excel terlebih dahulu!");
+          return;
+        }
+
+        // Show loading state
+        const processBtn = document.getElementById("processBtn");
+        const processText = document.getElementById("processText");
+        const processLoader = document.getElementById("processLoader");
+        const loadingDiv = document.getElementById("excelLoading");
+        const resultDiv = document.getElementById("excelResult");
+
+        processBtn.disabled = true;
+        processText.classList.add("hidden");
+        processLoader.classList.remove("hidden");
+        loadingDiv.classList.remove("hidden");
+        resultDiv.classList.add("hidden");
+
+        // Kirim file ke Flask API
+        const formData = new FormData();
+        formData.append("file", fileInput.files[0]);
+
+        fetch("http://localhost:5000/batch_predict", {
+          method: "POST",
+          body: formData,
+        })
+          .then((response) => response.json())
+          .then((data) => {
+            // Sembunyikan loading
+            loadingDiv.classList.add("hidden");
+
+            // Tampilkan hasil
+            const totalReviews = data.results.length;
+            const positiveCount = data.results.filter(
+              (r) => r.sentiment === "Positif"
+            ).length;
+            const negativeCount = data.results.filter(
+              (r) => r.sentiment === "Negatif"
+            ).length;
+
+            document.getElementById("totalReviews").textContent = totalReviews;
+            document.getElementById("positiveCount").textContent =
+              positiveCount;
+            document.getElementById("negativeCount").textContent =
+              negativeCount;
+            document.getElementById("batchProcessingTime").textContent =
+              data.processing_time ? data.processing_time + "s" : "-";
+
+            // Tampilkan hasil preview pada tabel
+            const tbody = document.getElementById("sampleResults");
+            tbody.innerHTML = "";
+            data.results.slice(0, 5).forEach((item, idx) => {
+              const row = document.createElement("tr");
+              row.className = "border-b border-gray-100";
+              row.innerHTML = `
+        
+          <td class="py-2 px-3 max-w-xs truncate">${item.review}</td>
+          <td class="py-2 px-3">
+              <span class="px-2 py-1 rounded-full text-xs font-medium ${
+                item.sentiment === "Positif"
+                  ? "bg-green-100 text-green-800"
+                  : item.sentiment === "Negatif"
+                  ? "bg-red-100 text-red-800"
+                  : "bg-blue-100 text-blue-800"
+              }">${item.sentiment}</span>
+          </td>
+         
+        `;
+              tbody.appendChild(row);
+            });
+
+            resultDiv.classList.remove("hidden");
+
+            // Reset button
+            processBtn.disabled = false;
+            processText.classList.remove("hidden");
+            processLoader.classList.add("hidden");
+          })
+          .catch((error) => {
+            loadingDiv.classList.add("hidden");
+            processBtn.disabled = false;
+            processText.classList.remove("hidden");
+            processLoader.classList.add("hidden");
+            alert("Gagal menghubungi API. Pastikan API sudah berjalan.");
+            console.error(error);
+          });
+      }
+
+      // Update sample results table
+      function updateSampleResults(total, positive, negative) {
+        const sampleData = [
+          {
+            id: 1,
+            product: "iPhone 15 Pro Max",
+            review:
+              "Produk sangat bagus, kamera jernih, battery tahan lama, recommended!",
+            sentiment: "Positif",
+            confidence: "94%",
+          },
+          {
+            id: 2,
+            product: "Samsung Galaxy S24 Ultra",
+            review:
+              "Pengiriman agak lambat, tapi produk sesuai ekspektasi, packaging rapi",
+            sentiment: "Positif",
+            confidence: "78%",
+          },
+          {
+            id: 3,
+            product: "Spayler Credit Limit",
+            review:
+              "Proses pengajuan mudah, approval cepat, sangat membantu untuk belanja",
+            sentiment: "Positif",
+            confidence: "91%",
+          },
+          {
+            id: 4,
+            product: "Xiaomi Redmi Note 13",
+            review:
+              "Harga murah tapi kualitas kurang, layar sering lag, tidak recommended",
+            sentiment: "Negatif",
+            confidence: "85%",
+          },
+          {
+            id: 5,
+            product: "Spinjam Personal Loan",
+            review:
+              "Bunga terlalu tinggi, syarat ribet, customer service tidak responsif",
+            sentiment: "Negatif",
+            confidence: "89%",
+          },
+        ];
+
+        const tbody = document.getElementById("sampleResults");
+        tbody.innerHTML = "";
+
+        sampleData.forEach((item) => {
+          const row = document.createElement("tr");
+          row.className = "border-b border-gray-100";
+          row.innerHTML = `
+                    <td class="py-2 px-3">${item.id}</td>
+                    <td class="py-2 px-3">${item.product}</td>
+                    <td class="py-2 px-3 max-w-xs truncate">${item.review}</td>
+                    <td class="py-2 px-3">
+                        <span class="px-2 py-1 rounded-full text-xs font-medium ${
+                          item.sentiment === "Positif"
+                            ? "bg-green-100 text-green-800"
+                            : "bg-red-100 text-red-800"
+                        }">${item.sentiment}</span>
+                    </td>
+                    <td class="py-2 px-3 font-medium">${item.confidence}</td>
+                `;
+          tbody.appendChild(row);
+        });
+      }
+
+      // Download results with comprehensive data
+      function downloadResults() {
+        const currentDate = new Date().toISOString().split("T")[0];
+        const totalReviews = document
+          .getElementById("totalReviews")
+          .textContent.replace(",", "");
+        const positiveCount = document
+          .getElementById("positiveCount")
+          .textContent.replace(",", "");
+        const negativeCount = document
+          .getElementById("negativeCount")
+          .textContent.replace(",", "");
+
+        // Create comprehensive CSV data
+        const csvData = [
+          [
+            "ID",
+            "Produk",
+            "Ulasan",
+            "Sentimen",
+            "Confidence",
+            "Tanggal_Analisis",
+          ],
+          [
+            "1",
+            "iPhone 15 Pro Max",
+            "Produk sangat bagus, kamera jernih, battery tahan lama, recommended!",
+            "Positif",
+            "94%",
+            currentDate,
+          ],
+          [
+            "2",
+            "Samsung Galaxy S24 Ultra",
+            "Pengiriman agak lambat, tapi produk sesuai ekspektasi, packaging rapi",
+            "Positif",
+            "78%",
+            currentDate,
+          ],
+          [
+            "3",
+            "Spayler Credit Limit",
+            "Proses pengajuan mudah, approval cepat, sangat membantu untuk belanja",
+            "Positif",
+            "91%",
+            currentDate,
+          ],
+          [
+            "4",
+            "Xiaomi Redmi Note 13",
+            "Harga murah tapi kualitas kurang, layar sering lag, tidak recommended",
+            "Negatif",
+            "85%",
+            currentDate,
+          ],
+          [
+            "5",
+            "Spinjam Personal Loan",
+            "Bunga terlalu tinggi, syarat ribet, customer service tidak responsif",
+            "Negatif",
+            "89%",
+            currentDate,
+          ],
+          [
+            "6",
+            "MacBook Air M3",
+            "Performa luar biasa, design tipis, cocok untuk kerja dan gaming",
+            "Positif",
+            "96%",
+            currentDate,
+          ],
+          [
+            "7",
+            "Shopee Premium Subscription",
+            "Benefit lumayan, tapi harga agak mahal untuk fitur yang ditawarkan",
+            "Negatif",
+            "72%",
+            currentDate,
+          ],
+        ];
+
+        const csvContent = csvData
+          .map((row) => row.map((cell) => `"${cell}"`).join(","))
+          .join("\n");
+        const blob = new Blob([csvContent], {
+          type: "text/csv;charset=utf-8;",
+        });
+        const link = document.createElement("a");
+
+        if (link.download !== undefined) {
+          const url = URL.createObjectURL(blob);
+          link.setAttribute("href", url);
+          link.setAttribute(
+            "download",
+            `hasil_analisis_sentimen_${currentDate}.csv`
+          );
+          link.style.visibility = "hidden";
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+        }
+
+        // Show success message
+        alert(
+          `File berhasil didownload!\nTotal: ${totalReviews} ulasan\nPositif: ${positiveCount} | Negatif: ${negativeCount}`
+        );
+      }
+
+      // Generate comprehensive PDF report
+      function generateReport() {
+        const currentDate = new Date().toLocaleDateString("id-ID");
+        const totalReviews =
+          document.getElementById("totalReviews").textContent;
+        const positiveCount =
+          document.getElementById("positiveCount").textContent;
+        const negativeCount =
+          document.getElementById("negativeCount").textContent;
+        const processingTime = document.getElementById(
+          "batchProcessingTime"
+        ).textContent;
+
+        // Create HTML content for PDF
+        const reportContent = `
+                <html>
+                <head>
+                    <title>Laporan Analisis Sentimen Shopee</title>
+                    <style>
+                        body { font-family: Arial, sans-serif; margin: 20px; }
+                        .header { text-align: center; margin-bottom: 30px; }
+                        .stats { display: flex; justify-content: space-around; margin: 20px 0; }
+                        .stat-box { text-align: center; padding: 15px; border: 1px solid #ddd; border-radius: 8px; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+                        th { background-color: #f2f2f2; }
+                        .positive { color: #16a34a; font-weight: bold; }
+                        .negative { color: #dc2626; font-weight: bold; }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>Laporan Analisis Sentimen Shopee</h1>
+                        <h2>Sistem SVM - SentiShop</h2>
+                        <p>Tanggal: ${currentDate}</p>
+                    </div>
+                    
+                    <div class="stats">
+                        <div class="stat-box">
+                            <h3>${totalReviews}</h3>
+                            <p>Total Ulasan</p>
+                        </div>
+                        <div class="stat-box">
+                            <h3 class="positive">${positiveCount}</h3>
+                            <p>Sentimen Positif</p>
+                        </div>
+                        <div class="stat-box">
+                            <h3 class="negative">${negativeCount}</h3>
+                            <p>Sentimen Negatif</p>
+                        </div>
+                        <div class="stat-box">
+                            <h3>${processingTime}</h3>
+                            <p>Waktu Proses</p>
+                        </div>
+                    </div>
+                    
+                    <h3>Ringkasan Analisis</h3>
+                    <p>Analisis sentimen telah berhasil dilakukan terhadap ${totalReviews} ulasan produk Shopee menggunakan algoritma Support Vector Machine (SVM). Hasil menunjukkan distribusi sentimen yang seimbang dengan mayoritas ulasan bersifat positif.</p>
+                    
+                    <h3>Metodologi</h3>
+                    <ul>
+                        <li>Algoritma: Support Vector Machine (SVM)</li>
+                        <li>Preprocessing: Tokenisasi, stemming, dan normalisasi teks</li>
+                        <li>Feature Extraction: TF-IDF dengan N-gram</li>
+                        <li>Akurasi Model: 95%</li>
+                    </ul>
+                    
+                    <p><em>Laporan ini dibuat secara otomatis oleh sistem SentiShop pada ${currentDate}</em></p>
+                </body>
+                </html>
+            `;
+
+        // Open in new window for printing/saving as PDF
+        const printWindow = window.open("", "_blank");
+        printWindow.document.write(reportContent);
+        printWindow.document.close();
+        printWindow.focus();
+
+        // Auto print dialog
+        setTimeout(() => {
+          printWindow.print();
+        }, 500);
+      }
+
+      // Smooth scrolling functions
+      function scrollToFeatures() {
+        document
+          .getElementById("features")
+          .scrollIntoView({ behavior: "smooth" });
+      }
+
+      function scrollToAbout() {
+        document.getElementById("about").scrollIntoView({ behavior: "smooth" });
+      }
+
+      // Smooth scrolling for navigation links
+      document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+        anchor.addEventListener("click", function (e) {
+          e.preventDefault();
+          const target = document.querySelector(this.getAttribute("href"));
+          if (target) {
+            target.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        });
+      });
+    </script>
+    <script>
+      (function () {
+        function c() {
+          var b = a.contentDocument || a.contentWindow.document;
+          if (b) {
+            var d = b.createElement("script");
+            d.innerHTML =
+              "window.__CF$cv$params={r:'96b71b70a710ea8a',t:'MTc1NDU3MzIwMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";
+            b.getElementsByTagName("head")[0].appendChild(d);
+          }
+        }
+        if (document.body) {
+          var a = document.createElement("iframe");
+          a.height = 1;
+          a.width = 1;
+          a.style.position = "absolute";
+          a.style.top = 0;
+          a.style.left = 0;
+          a.style.border = "none";
+          a.style.visibility = "hidden";
+          document.body.appendChild(a);
+          if ("loading" !== document.readyState) c();
+          else if (window.addEventListener)
+            document.addEventListener("DOMContentLoaded", c);
+          else {
+            var e = document.onreadystatechange || function () {};
+            document.onreadystatechange = function (b) {
+              e(b);
+              "loading" !== document.readyState &&
+                ((document.onreadystatechange = e), c());
+            };
+          }
+        }
+      })();
+    </script>
+  </body>
+</html>

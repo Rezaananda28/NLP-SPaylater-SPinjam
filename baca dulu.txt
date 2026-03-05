@@ -1,0 +1,92 @@
+# Panduan Instalasi Library (Windows)
+
+Rekomendasi versi Python:
+- Gunakan Python 3.9 atau 3.10
+Alasan: Stabil dan kompatibel dengan kombinasi library NLP (NLTK, Sastrawi), scikit-learn, serta tidak menimbulkan isu dependency yang kadang muncul di Python 3.11+.
+
+## 1. Instal Python
+1. Unduh dari: https://www.python.org/downloads/windows/
+2. Pilih Python 3.9.x atau 3.10.x (64-bit).
+3. Saat instalasi, centang "Add Python to PATH".
+4. Verifikasi:
+   ```
+   python --version
+   ```
+
+## 2. Buat Folder Proyek
+```
+mkdir text-nlp-app
+cd text-nlp-app
+
+
+## 4. Upgrade pip
+```
+python -m pip install --upgrade pip
+```
+
+## 5. Buat File requirements.txt
+Isi contoh tersedia di bawah (lihat file requirements.txt). Anda bisa menyalin langsung.
+
+## 6. Instal Dependensi
+```
+pip install -r requirements.txt
+```
+
+# Versi disarankan (sesuaikan bila perlu)
+google-play-scraper==1.2.7
+pandas==2.2.2
+numpy==1.26.4
+scikit-learn==1.5.1
+nltk==3.8.1
+Sastrawi==1.0.1
+swifter==1.4.0
+wordcloud==1.9.3
+matplotlib==3.9.0
+flask==3.0.3
+flask-cors==4.0.1
+joblib==1.4.2
+requests==2.32.3
+# pillow (dependency wordcloud). Instal manual jika diperlukan:
+# pillow==10.3.0
+
+Jika terjadi error pada kompilasi (jarang), pastikan Visual C++ Build Tools terpasang (biasanya tidak diperlukan untuk daftar paket ini).
+
+## 7. Unduh Resource NLTK
+Di Python REPL atau script sekali jalan:
+```python
+import nltk
+nltk.download('punkt')
+nltk.download('stopwords')
+```
+
+## 8. Verifikasi Cepat
+Masuk Python:
+```python
+import pandas, numpy, sklearn, nltk, flask, google_play_scraper, Sastrawi, swifter, wordcloud
+print("OK")
+```
+
+## 9. Catatan Paket
+- `re`, `time` adalah modul bawaan Python (tidak perlu instal).
+- `joblib` sudah menjadi dependency scikit-learn, tetap dicantumkan eksplisit untuk kejelasan.
+- `google_play_scraper` dipakai untuk ambil ulasan Play Store.
+- `Sastrawi` untuk stemming Bahasa Indonesia.
+- `swifter` mempercepat operasi `pandas.apply` (opsional).
+
+## 10. Troubleshooting
+- ModuleNotFoundError: Pastikan virtual environment aktif.
+- SSL / koneksi pip lambat: coba ulang dengan:
+  ```
+  pip install -r requirements.txt --timeout 120
+  ```
+- Error saat import wordcloud (font terkait): pastikan `pillow` otomatis terpasang; jika belum:
+  ```
+  pip install pillow
+  ```
+
+## 11. Nonaktifkan Virtual Environment
+```
+deactivate
+```
+
+Selesai. Hanya itu yang diperlukan untuk setup di Windows dengan rekomendasi Python 3.9 / 3.10.
